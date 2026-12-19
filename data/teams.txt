@@ -1,0 +1,59 @@
+# Tiny F1 26 - teams and drivers
+#
+# '#' starts a comment. Use '_' for spaces in names.
+# All stats are 1-10. These values are PLACEHOLDERS: tune them to match the 2026 season.
+#
+# Primary colours match the Apple Sports 2026 team colours.
+# team <id> <name> <primary r g b> <secondary r g b> <straight speed> <cornering> <reliability> <pit crew>
+# driver <team id> <code> <name> <consistency> <attack> <defense> <race number>
+# orders <team id> lead <driver code>   team orders favour this driver (the other one gives way)
+# orders <team id> papaya               McLaren's "Papaya rules": the faster driver goes first
+# orders <team id> random               Ferrari: whoever the pit wall picks that lap
+
+team MER Mercedes      117 240 211    30 30 34     9 8 8 8
+team FER Ferrari       213  46  55   255 220 0     8 8 7 9
+team MCL McLaren       239 135  51    25 25 30     7 9 8 10
+team RBR Red_Bull       69 112 192   220 30 40     8 7 6 9
+team HAA Haas          223 225 226   200 20 30     7 6 7 6
+team ALP Alpine         71 159 226   255 110 200   6 6 7 6
+team RBT Racing_Bulls  111 145 247   245 245 250   6 6 7 7
+team WIL Williams       50 102 212   230 236 249   6 5 6 6
+team AUD Audi          235  68  38    30 30 34     5 6 6 5
+team AST Aston_Martin   75 151 116   200 240 0     4 5 4 7
+team CAD Cadillac      170 170 173    30 30 34     4 4 5 5
+
+driver MER RUS George_Russell        9  8  8   63
+driver MER ANT Kimi_Antonelli        7  8  7   12
+driver FER LEC Charles_Leclerc       8  9  8   16
+driver FER HAM Lewis_Hamilton        8  8  8   44
+driver MCL NOR Lando_Norris          8  8  7    1
+driver MCL PIA Oscar_Piastri         9  7  8   81
+driver RBR VER Max_Verstappen       10 10  9    3
+driver RBR HAD Isack_Hadjar          7  7  6    6
+driver HAA OCO Esteban_Ocon          7  6  8   31
+driver HAA BEA Oliver_Bearman        7  8  6   87
+driver ALP GAS Pierre_Gasly          8  7  7   10
+driver ALP COL Franco_Colapinto      6  7  5   43
+driver RBT LAW Liam_Lawson           6  8  6   30
+driver RBT LIN Arvid_Lindblad        6  7  6   41
+driver WIL ALB Alex_Albon            8  7  8   23
+driver WIL SAI Carlos_Sainz          8  7  8   55
+driver AUD HUL Nico_Hulkenberg       8  6  7   27
+driver AUD BOR Gabriel_Bortoleto     7  7  6    5
+driver AST ALO Fernando_Alonso       9  8 10   14
+driver AST STR Lance_Stroll          5  6  6   18
+driver CAD PER Sergio_Perez          7  7  8   11
+driver CAD BOT Valtteri_Bottas       8  6  7   77
+
+# Team orders. The lead drivers are a best guess for 2026: change them freely.
+orders MER lead ANT
+orders FER random
+orders MCL papaya
+orders RBR lead VER
+orders HAA lead BEA
+orders ALP lead GAS
+orders RBT lead LAW
+orders WIL lead SAI
+orders AUD lead HUL
+orders AST lead ALO
+orders CAD lead PER

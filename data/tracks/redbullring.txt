@@ -1,0 +1,133 @@
+# Tiny F1 26 - circuit file: Red Bull Ring, Spielberg (simplified)
+#
+# '#' starts a comment. Use '_' for spaces in names.
+# Distances are in metres, speeds in km/h. Adding a circuit = adding a file like this one.
+#
+# Points come from the open circuit outline in github.com/bacinger/f1-circuits (MIT licence),
+# converted from longitude / latitude to metres and turned so the map looks like the usual
+# circuit map (Turn 1 at the bottom, Turn 3 on the far left, Turn 4 at the top). Long straights
+# got extra points so the curve through them stays straight. `scale` makes the lap 4.32 km long.
+# Short lap, three long uphill / downhill straights into slow corners: Turns 1, 3 and 4.
+
+name Red_Bull_Ring
+scale 1.0047                 # every point below is multiplied by this
+width 14
+straight_speed 325
+
+# Racing line control points in driving order (clockwise). Point 0 is the start/finish line.
+point   1047.2    547.7    # 0  start / finish
+point    978.6    604.8    # 1  Overtake Mode detection
+point    893.9    676.2    # 2
+point    809.2    747.6    # 3
+point    796.3    754.8    # 4  Turn 1 (Niki Lauda)
+point    783.7    750.9    # 5
+point    755.2    729.1    # 6
+point    678.0    687.5    # 7
+point    592.6    638.8    # 8
+point    522.1    593.5    # 9
+point    455.7    547.4    # 10
+point    334.2    444.7    # 11  Turn 2 (kink)
+point    301.3    417.6    # 12
+point    256.6    388.5    # 13
+point    195.0    359.0    # 14
+point     99.3    324.3    # 15
+point     10.9    292.5    # 16
+point      3.6    286.2    # 17  Turn 3 (Remus)
+point      0.0    277.5    # 18
+point      5.0    270.1    # 19
+point     19.5    259.9    # 20
+point     66.3    231.1    # 21  uphill to Turn 4
+point    114.9    206.1    # 22
+point    166.2    182.8    # 23
+point    217.1    164.8    # 24
+point    277.7    147.5    # 25
+point    371.5    123.9    # 26
+point    465.4    100.2    # 27
+point    548.9     73.9    # 28
+point    635.5     37.8    # 29
+point    722.1      1.7    # 30  Turn 4 (Schlossgold)
+point    738.1      0.0    # 31
+point    751.0      5.5    # 32
+point    759.1     14.4    # 33
+point    763.4     25.7    # 34
+point    763.7     38.1    # 35
+point    758.0     70.1    # 36
+point    752.1     92.4    # 37  Turn 5
+point    737.5    125.7    # 38
+point    717.1    153.0    # 39
+point    689.3    179.1    # 40
+point    656.3    201.5    # 41
+point    617.9    216.5    # 42
+point    462.3    260.8    # 43  Turn 6 (Rauch)
+point    444.0    272.3    # 44
+point    430.7    285.3    # 45
+point    421.4    301.3    # 46
+point    415.1    319.7    # 47
+point    414.5    338.4    # 48
+point    418.1    356.8    # 49
+point    424.4    372.3    # 50
+point    434.5    387.7    # 51
+point    444.7    397.9    # 52
+point    571.7    487.0    # 53  Turn 7 (Wuerth)
+point    589.4    494.3    # 54
+point    613.5    497.3    # 55
+point    637.3    492.1    # 56
+point    657.1    480.5    # 57
+point    674.7    461.3    # 58
+point    683.1    444.3    # 59
+point    689.0    420.8    # 60  Turn 8
+point    694.2    398.2    # 61
+point    701.5    377.6    # 62
+point    712.8    358.6    # 63
+point    726.9    338.1    # 64
+point    749.5    315.5    # 65
+point    775.0    296.2    # 66
+point    886.2    241.4    # 67
+point    997.5    186.7    # 68
+point   1082.9    144.3    # 69
+point   1168.3    101.9    # 70  Turn 9 (Jochen Rindt)
+point   1186.7     93.8    # 71
+point   1207.4     91.7    # 72
+point   1227.1     95.7    # 73
+point   1245.7    104.8    # 74
+point   1263.6    120.0    # 75
+point   1354.0    221.7    # 76  Turn 10 (Red Bull Mobile)
+point   1361.1    231.6    # 77
+point   1362.7    240.5    # 78
+point   1361.6    248.6    # 79
+point   1352.9    265.9    # 80
+point   1339.7    285.2    # 81
+point   1321.6    308.0    # 82  pit entry
+point   1300.2    331.8    # 83
+point   1273.4    357.0    # 84  pit straight
+point   1160.3    452.3    # 85  first pit box
+
+# corner <name> <first point> <last point> <speed> <braking marker: metres before the first point>
+corner Turn_1               4   6  115  100
+corner Turn_3              17  20   75  115
+corner Turn_4              30  36   95  105
+corner Turn_6              43  51  150   60
+corner Turn_7              53  58  175   40
+corner Turn_9              70  75  200   55
+corner Turn_10             76  81  185   50
+
+# fast <name> <first point> <last point> <speed>   (flat-out curves: no braking)
+fast Turn_2                10  13  265
+fast Turn_5                36  40  205
+fast Turn_8                59  65  230
+
+# straight_zone <first point> <last point>   (Straight Mode allowed)
+straight_zone 82 3
+straight_zone 6 10
+straight_zone 13 17
+straight_zone 20 30
+straight_zone 65 70
+
+# detection <point>   (Overtake Mode detection line: before Turn 1, for the long run up to Turn 3)
+detection 1
+
+# pit <entry point> <exit point> <side: 1 right, -1 left> <offset m> <speed limit> <first box point>
+pit 82 3 1 26 80 85
+
+# grid <driver codes from pole position>
+# No grid line yet: the cars line up by team pace. Add the real 2026 Austrian GP grid here.

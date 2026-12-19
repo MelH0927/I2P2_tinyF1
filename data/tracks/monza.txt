@@ -1,0 +1,98 @@
+# Tiny F1 26 - circuit file: Autodromo Nazionale Monza (simplified)
+#
+# '#' starts a comment. Use '_' for spaces in names.
+# Distances are in metres, speeds in km/h. Adding a circuit = adding a file like this one.
+#
+# Points were traced from a circuit map (about 2.04 m per pixel, from its 619 m scale bar);
+# `scale` turns them into metres and makes the lap 5.79 km long.
+
+name Monza
+scale 2.087             # every point below is multiplied by this
+width 14                # track width (m)
+straight_speed 330      # segment speed anywhere that is not a corner or a fast curve
+
+# Racing line control points in driving order (clockwise). Point 0 is the start/finish line.
+# A smooth curve is drawn through them. Cars leave the line heading left (west on screen).
+point  657  567    # 0  start / finish (Rettifilo Tribune)
+point  560  570    # 1  pit exit
+point  480  572    # 2
+point  448  573    # 3  Variante del Rettifilo
+point  436  569    # 4
+point  429  559    # 5
+point  419  554    # 6
+point  400  556    # 7
+point  330  568    # 8
+point  262  577    # 9  Curva Grande
+point  205  572    # 10
+point  158  547    # 11
+point  126  503    # 12
+point  106  443    # 13
+point   93  372    # 14
+point   87  300    # 15
+point   85  266    # 16 Variante della Roggia
+point   80  253    # 17
+point   72  245    # 18
+point   67  232    # 19
+point   52  195    # 20
+point   33  150    # 21
+point   21  117    # 22 Lesmo 1
+point   14   90    # 23
+point   21   69    # 24
+point   41   56    # 25
+point   70   50    # 26
+point  118   45    # 27
+point  152   43    # 28 Lesmo 2
+point  172   45    # 29
+point  186   57    # 30
+point  200   80    # 31
+point  240  138    # 32 Curva del Serraglio
+point  292  208    # 33
+point  362  288    # 34
+point  430  354    # 35
+point  470  393    # 36 Variante Ascari
+point  500  409    # 37
+point  548  412    # 38
+point  572  413    # 39
+point  586  421    # 40
+point  601  432    # 41
+point  632  436    # 42
+point  800  436    # 43 Rettifilo Centrale (back straight)
+point  950  437    # 44
+point 1040  439    # 45 Curva Alboreto (Parabolica)
+point 1074  447    # 46
+point 1093  470    # 47
+point 1091  502    # 48
+point 1068  533    # 49
+point 1028  550    # 50
+point  960  556    # 51
+point  850  560    # 52 pit entry
+point  760  563    # 53 first pit box
+
+# corner <name> <first point> <last point> <speed> <braking marker: metres before the first point>
+corner Variante_del_Rettifilo   3  7   85  110
+corner Variante_della_Roggia   16 19  125   90
+corner Lesmo_1                 22 26  180   55
+corner Lesmo_2                 28 31  170   40
+corner Variante_Ascari         36 42  200   75
+corner Parabolica              45 48  205   80
+
+# fast <name> <first point> <last point> <speed>   (flat-out curves: no braking)
+fast Curva_Grande               9 14  300
+fast Parabolica_exit           48 51  275
+
+# straight_zone <first point> <last point>   (Straight Mode allowed)
+straight_zone 51  3
+straight_zone 14 16
+straight_zone 31 36
+straight_zone 42 45
+
+# detection <point>   (Overtake Mode detection line)
+detection 43
+
+# pit <entry point> <exit point> <side: 1 right, -1 left> <offset m> <speed limit> <first box point>
+pit 52 1 1 26 80 53
+
+# grid <driver codes from pole position>
+# 2026 Italian Grand Prix starting grid. TSU (absent from our roster) started 15th: HAD takes that slot.
+# ANT and ALB started from the back after taking extra power unit parts.
+grid GAS RUS LEC HAM VER PIA COL NOR LIN BOR BEA HUL SAI OCO HAD BOT PER STR ANT ALB ALO LAW

@@ -1,0 +1,23 @@
+build/
+tinyf1
+*.o
+*.d
+.DS_Store
+data/settings.txt
+
+# Editor / tool folders
+.claude/
+.github/modernize/
+.vscode/
+
+# Notes for myself
+CODE_TRACING.md
+
+# Source of radio_beep.wav, not used by the game
+data/sounds/formula-1-radio-notification.mp3
+
+# Course files, proposal and progress videos (not needed to build or run)
+*.pdf
+*.mov
+*.mp4
+proposal/
