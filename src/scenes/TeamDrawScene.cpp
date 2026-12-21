@@ -55,9 +55,21 @@ TeamDrawScene::TeamDrawScene(Game& game, const GameOptions& options) : Scene(gam
     const Roster& roster = game_.roster();
     for (const Team& t : roster.teams()) teams_.push_back(&t);
 
-    // The draw itself: a random team, then one of its drivers.
+    // The draw itself: a random team, then one of its drivers. The teams of the last few draws
+    // sit this one out, so the same team never comes up twice in a row (except with --seed,
+    // which must replay the same draw).
     Random& rng = game_.rng();
-    teamPick_ = rng.range(0, static_cast<int>(teams_.size()) - 1);
+    std::vector<int> candidates;
+    for (int i = 0; i < static_cast<int>(teams_.size()); ++i) {
+        const auto& recent = game_.settings().recentTeams;
+        const bool skip = options.seed == 0 && std::find(recent.begin(), recent.end(), teams_[i]->id) != recent.end();
+        if (!skip) candidates.push_back(i);
+    }
+    if (candidates.empty()) {
+        for (int i = 0; i < static_cast<int>(teams_.size()); ++i) candidates.push_back(i);
+    }
+    teamPick_ = candidates[rng.range(0, static_cast<int>(candidates.size()) - 1)];
+    if (options.seed == 0) game_.rememberDrawnTeam(teams_[teamPick_]->id);
     for (const Driver& d : roster.drivers()) {
         if (d.teamId == teams_[teamPick_]->id) drivers_.push_back(&d);
     }

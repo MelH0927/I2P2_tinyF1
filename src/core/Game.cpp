@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <ctime>
+#include <random>
 
 #include "scenes/MainMenuScene.h"
 #include "scenes/RaceScene.h"
@@ -19,8 +20,15 @@ namespace {
 constexpr int kHighDpi = 160;            // a monitor this sharp has 2 pixels per point (Retina)
 constexpr double kMaxScreenShare = 0.9;  // the window takes at most this much of the monitor
 
+// --seed N replays a race; otherwise the system's random source, mixed with the clock
+// (the clock alone gives the same dice to two launches in the same second).
 unsigned pickSeed(unsigned requested) {
-    return requested != 0 ? requested : static_cast<unsigned>(std::time(nullptr));
+    if (requested != 0) return requested;
+    std::random_device device;
+    std::seed_seq mix{device(), device(), static_cast<unsigned>(std::time(nullptr))};
+    unsigned seed = 0;
+    mix.generate(&seed, &seed + 1);
+    return seed != 0 ? seed : 1;
 }
 
 // Run from anywhere: if data/ is not in the working directory, look next to the executable.
@@ -43,6 +51,11 @@ bool findDataDirectory(const std::string& probe) {
 }  // namespace
 
 Game::Game(const GameOptions& options) : options_(options), rng_(pickSeed(options.seed)) {}
+
+void Game::rememberDrawnTeam(const std::string& teamId) {
+    settings_.rememberTeam(teamId);
+    settings_.save();
+}
 
 Game::~Game() {
     scene_.reset();

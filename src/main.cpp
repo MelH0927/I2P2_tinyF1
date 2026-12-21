@@ -9,6 +9,7 @@
 //   ./tinyf1 --autopilot          NPC rules drive your car (testing)
 //   ./tinyf1 --skip-race          the race is simulated at once: straight to the ending screens
 //   ./tinyf1 --podium [1|2|3]     demo: like --skip-race, and you finish on the podium (in that place)
+//   ./tinyf1 --no-podium          demo: like --skip-race, and you finish P4 or lower
 //   ./tinyf1 --shots out 5,20     save out_1.png, out_2.png at those seconds, then quit (silent)
 //   ./tinyf1 --press 1:ESCAPE,2:DOWN   press these keys at these seconds (with --shots: menu stills)
 //   ./tinyf1 --fallback           no `say` voice (beep only) and no design font: what another computer shows
@@ -47,9 +48,15 @@ int main(int argc, char** argv) {
         } else if (arg == "--podium") {  // demo: skip the race and finish on the podium
             options.skipRace = true;
             options.autopilot = true;
-            options.podium = 4;
+            options.finishFrom = 1;
+            options.finishTo = 3;
             const std::string next = hasValue ? argv[i + 1] : "";
-            if (next == "1" || next == "2" || next == "3") options.podium = std::atoi(argv[++i]);
+            if (next == "1" || next == "2" || next == "3") options.finishFrom = options.finishTo = std::atoi(argv[++i]);
+        } else if (arg == "--no-podium") {  // demo: skip the race and finish P4 or lower
+            options.skipRace = true;
+            options.autopilot = true;
+            options.finishFrom = 4;
+            options.finishTo = 99;
         } else if (arg == "--voice" && hasValue) {
             voice = argv[++i];
         } else if (arg == "--window" && hasValue) {
@@ -119,7 +126,7 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "usage: %s [--laps N] [--seed N] [--driver CODE] [--track FILE] [--sim] "
-                         "[--shots PREFIX T1,T2,...] [--press T:KEY,...] [--autopilot] [--skip-race] [--podium [1|2|3]] [--mute] [--fallback] [--engine-wav FILE] [--window WxH] [--voice NAME] [--radio-wav FILE TEXT]\n",
+                         "[--shots PREFIX T1,T2,...] [--press T:KEY,...] [--autopilot] [--skip-race] [--podium [1|2|3]] [--no-podium] [--mute] [--fallback] [--engine-wav FILE] [--window WxH] [--voice NAME] [--radio-wav FILE TEXT]\n",
                          argv[0]);
             return 1;
         }

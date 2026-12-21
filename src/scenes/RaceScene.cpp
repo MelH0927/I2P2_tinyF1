@@ -23,7 +23,7 @@ constexpr double kZoom = 2.3;           // pixels per metre
 constexpr double kCameraAnchorY = 0.36; // the car sits above the steering wheel
 constexpr double kResultsDelay = 5.0;   // seconds after the flag (or a DNF) before the results
 constexpr double kFastForwardLimit = 3600.0;  // race seconds; the rest of the race never takes longer
-constexpr int kPodiumTries = 6;               // --podium: real races tried (~0.2 s each) before the swap
+constexpr int kDemoTries = 6;                 // --podium / --no-podium: real races tried (~0.2 s each)
 
 // Runs the rest of the race at once.
 void fastForward(RaceDirector& director, Random& rng) {
@@ -31,15 +31,17 @@ void fastForward(RaceDirector& director, Random& rng) {
     for (double t = 0.0; !director.allFinished() && t < kFastForwardLimit; t += kStep) director.update(kStep, rng);
 }
 
-// --podium: did the player finish where the demo wants them?
-bool podiumReached(const RaceResults& results, int podium) {
+// --podium / --no-podium: how many places the player finished from where the demo wants them
+// (0 = there; a DNF or DSQ is never there).
+int placesOff(const RaceResults& results, int from, int to) {
     const ResultRow& me = results.player();
-    if (me.out) return false;
-    return podium >= 1 && podium <= 3 ? me.position == podium : me.position <= 3;
+    if (me.out) return 1000;
+    return me.position < from ? from - me.position : me.position > to ? me.position - to : 0;
 }
 
-// --podium, when the simulated races did not get there (a slow car rarely does): the player
-// takes the place of the driver in `place` (1-3), who gets the player's result instead.
+// --podium / --no-podium, when the simulated races did not get there (a slow car rarely makes
+// the podium, a fast one rarely misses it): the player takes the place of the driver in
+// `place`, who gets the player's result instead.
 // Each keeps their own grid slot, best lap and pit stops; time, gap and points stay with the place.
 void movePlayerTo(RaceResults& r, int place) {
     const int from = r.playerRow, to = place - 1;
@@ -59,7 +61,7 @@ void movePlayerTo(RaceResults& r, int place) {
     if (r.fastestRow == from) r.fastestRow = to;
     else if (r.fastestRow == to) r.fastestRow = from;
     r.playerRow = to;
-    r.outcome = RaceResults::Outcome::Podium;
+    r.outcome = place <= 3 ? RaceResults::Outcome::Podium : RaceResults::Outcome::Finish;
     r.outReason.clear();
 }
 
@@ -76,7 +78,8 @@ constexpr double kBrakingDecel = -4.0;   // m/s per second: slowing faster than 
 RaceScene::RaceScene(Game& game, const GameOptions& options)
     : Scene(game), camera_(Game::kWidth, Game::kHeight, kZoom, kCameraAnchorY) {
     skipRace_ = options.skipRace;
-    podium_ = options.podium;
+    finishFrom_ = options.finishFrom;
+    finishTo_ = options.finishTo;
     if (!track_.load(options.trackPath, error_)) return;
     const int laps = options.laps;
     laps_ = laps;
@@ -262,27 +265,26 @@ void RaceScene::showResults() {
     fastForward(*director_, game_.rng());
     RaceResults results = RaceResults::build(*director_, *player_, track_.name());
 
-    // Demo option --podium: the same driver races again (new dice) a few times; a real podium is
-    // kept. Otherwise the best finish is moved onto the podium, so the demo never waits.
-    if (podium_ > 0) {
+    // Demo options --podium / --no-podium: the same driver races again (new dice) a few times; a
+    // real result in the wanted places is kept. Otherwise the closest finish is moved there
+    // (to the nearest wanted place), so the demo never waits.
+    if (finishFrom_ > 0) {
+        const int from = finishFrom_, to = std::min(finishTo_, static_cast<int>(results.rows.size()));
         RaceResults best = results;
-        const auto better = [](const RaceResults& x, const RaceResults& y) {
-            return !x.player().out && (y.player().out || x.player().position < y.player().position);
-        };
         int tries = 1;
-        for (; !podiumReached(best, podium_) && tries < kPodiumTries; ++tries) {
+        for (; placesOff(best, from, to) > 0 && tries < kDemoTries; ++tries) {
             RaceGrid grid = RaceSetup::build(game_.roster(), track_, game_.rng(), playerCode_, true, true);
             RaceDirector director(track_, grid.cars, laps_, game_.rng());
             fastForward(director, game_.rng());
             RaceResults next = RaceResults::build(director, *grid.player, track_.name());
-            if (podiumReached(next, podium_) || better(next, best)) best = std::move(next);
+            if (placesOff(next, from, to) < placesOff(best, from, to)) best = std::move(next);
         }
-        const bool real = podiumReached(best, podium_);
+        const bool real = placesOff(best, from, to) == 0;
         const int raced = best.player().out ? 0 : best.player().position;
-        if (!real) movePlayerTo(best, podium_ <= 3 ? podium_ : 3);
-        std::fprintf(stderr, "--podium: %s P%d (%s, %d simulated race%s)\n", playerCode_.c_str(),
-                     best.player().position, real ? "raced" : ("moved up from " + (raced ? "P" + std::to_string(raced) : std::string("a DNF"))).c_str(),
-                     tries, tries == 1 ? "" : "s");
+        if (!real) movePlayerTo(best, raced == 0 ? (from <= 3 ? to : from) : std::clamp(raced, from, to));
+        const std::string how = real ? "raced" : "moved from " + (raced > 0 ? "P" + std::to_string(raced) : "a DNF");
+        std::fprintf(stderr, "%s: %s P%d (%s, %d simulated race%s)\n", from <= 3 ? "--podium" : "--no-podium",
+                     playerCode_.c_str(), best.player().position, how.c_str(), tries, tries == 1 ? "" : "s");
         results = std::move(best);
     }
     game_.changeScene(std::make_unique<EndingScene>(game_, std::move(results)));

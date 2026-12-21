@@ -32,8 +32,10 @@ struct GameOptions {
     std::vector<std::pair<double, int>> presses;
     bool autopilot = false;  // developer option: NPC rules drive the player's car
     bool skipRace = false;   // developer option: simulate the race at once and show the ending screens
-    int podium = 0;          // demo option --podium [1-3]: like skipRace, re-run until the player finishes
-                             // on the podium (4 = any of P1-P3) or in this place
+    // Demo options --podium [1-3] / --no-podium: like skipRace, and the player finishes between
+    // these places (P1-P3, one podium place, or P4 and lower). 0 = off.
+    int finishFrom = 0;
+    int finishTo = 0;
     bool mute = false;       // no music, and the race sound (radio, engines) starts off (M toggles it)
     bool fallback = false;   // developer option: no `say` voice and no design font (what another computer shows)
     std::string engineWav;   // developer option: also write the engine sound of the race to this WAV file
@@ -73,6 +75,7 @@ public:
     RadioAudio& radioAudio() { return radioAudio_; }
     MusicPlayer& music() { return music_; }
     const Settings& settings() const { return settings_; }
+    void rememberDrawnTeam(const std::string& teamId);  // saved at once, for the next launch too
     // The ESC menu (settings, or pause in a race); the main menu's SETTINGS opens it too.
     void openMenu();
 
