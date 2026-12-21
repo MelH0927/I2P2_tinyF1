@@ -19,6 +19,7 @@ namespace {
 constexpr float kRowH = 24;
 constexpr float kTableTop = 96;
 constexpr double kRowStagger = 0.035;  // the table rows appear one after another
+constexpr float kCardW = 740;           // the stat tiles and the radio card on the headline page
 
 ALLEGRO_COLOR color(const Rgb& c, float alpha = 1.0f) {
     return al_map_rgba_f(c.r / 255.0f * alpha, c.g / 255.0f * alpha, c.b / 255.0f * alpha, alpha);
@@ -39,6 +40,8 @@ std::string ordinal(int n) {
     const char* suffix = (tens >= 11 && tens <= 13) ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th";
     return std::to_string(n) + suffix;
 }
+
+std::string pointsText(int points) { return std::to_string(points) + (points == 1 ? " point" : " points"); }
 
 std::string surname(const std::string& name) { return name.substr(name.find_last_of(' ') + 1); }
 
@@ -75,18 +78,19 @@ void EndingScene::playMusic() {
 void EndingScene::sayResult() {
     const ResultRow& me = results_.player();
     const std::string p = "P" + std::to_string(me.position);
+    const std::string pts = pointsText(me.points);
     switch (results_.outcome) {
         case RaceResults::Outcome::Podium:
             if (me.position == 1) {
-                radio_.push_back({p + " confirmed! You've won at " + results_.trackName + "!", false});
+                radio_.push_back({p + " confirmed! You've won at " + results_.trackName + "! That's " + pts + "!", false});
                 radio_.push_back({"Yes! Get in there! Thank you guys, what a car!", true});
             } else {
-                radio_.push_back({p + " confirmed. That's a podium, great drive today.", false});
+                radio_.push_back({p + " confirmed. That's a podium and " + pts + ", great drive today.", false});
                 radio_.push_back({"Podium! Thank you guys, amazing job.", true});
             }
             break;
         case RaceResults::Outcome::Finish:
-            radio_.push_back({me.position <= 10 ? p + " confirmed. Good points for the team today."
+            radio_.push_back({me.points > 0 ? p + " confirmed. " + pts + " for the team today."
                                                 : p + " confirmed. No points today, but we learned a lot.",
                               false});
             break;
@@ -217,13 +221,16 @@ void EndingScene::drawBigResult() const {
     Text::draw(cx - 112, y + 34, faded(color(me.color), k), 16, ALLEGRO_ALIGN_LEFT, me.teamName);
 }
 
-// GRID -> FINISH, BEST LAP, PIT STOPS
+// GRID -> FINISH, BEST LAP, PIT STOPS, POINTS (as wide as the radio card below)
 void EndingScene::drawStatTiles(float y) const {
     const ResultRow& me = results_.player();
-    const float w = 230, h = 78, gap = 16, cx = Game::kWidth / 2.0f;
-    const float x0 = cx - (3 * w + 2 * gap) / 2;
+    const float widths[4] = {224, 200, 140, 140}, h = 78, gap = 12, cx = Game::kWidth / 2.0f;
+    const float x0 = cx - kCardW / 2;
+    float w = 0;
     const auto tile = [&](int i, const std::string& label) {
-        const float x = x0 + i * (w + gap);
+        float x = x0;
+        for (int j = 0; j < i; ++j) x += widths[j] + gap;
+        w = widths[i];
         panel(x, y, w, h);
         Text::draw(x + 14, y + 10, grey(), 13, ALLEGRO_ALIGN_LEFT, label);
         return x;
@@ -244,12 +251,16 @@ void EndingScene::drawStatTiles(float y) const {
 
     x = tile(2, "PIT STOPS");
     Text::draw(x + 14, y + 34, white(), 26, ALLEGRO_ALIGN_LEFT, std::to_string(me.stops));
+
+    x = tile(3, "POINTS");
+    Text::draw(x + 14, y + 34, me.points > 0 ? gold() : grey(), 26, ALLEGRO_ALIGN_LEFT,
+               me.points > 0 ? "+" + std::to_string(me.points) : "0");
 }
 
 // The team's last words, like the radio card in the race.
 void EndingScene::drawRadioCard(float y) const {
     const ResultRow& me = results_.player();
-    const float w = 740, x = Game::kWidth / 2.0f - w / 2, pad = 14;
+    const float w = kCardW, x = Game::kWidth / 2.0f - w / 2, pad = 14;
     const std::string who = fmt::upper(surname(me.name));
     const float textX = x + pad + 60 + std::max(Text::width(who, 14), Text::width("RADIO", 14)) + 20;
     constexpr int kSize = 15;
@@ -279,7 +290,8 @@ void EndingScene::drawTable() const {
 
     // Column positions
     const float cPos = x0 + 36, cBar = x0 + 46, cCode = x0 + 58, cName = x0 + 112, cTeam = x0 + 300,
-                cTime = x0 + 650, cBest = x0 + 770, cStops = x0 + 840, cGrid = x0 + 870;
+                cTime = x0 + 650, cBest = x0 + 770, cStops = x0 + 840, cGrid = x0 + 870,
+                cPts = x1 - 8;
     const float hy = kTableTop - 22;
     const ALLEGRO_COLOR head = grey();
     Text::draw(cPos, hy, head, 12, ALLEGRO_ALIGN_RIGHT, "POS");
@@ -289,6 +301,7 @@ void EndingScene::drawTable() const {
     Text::draw(cBest, hy, head, 12, ALLEGRO_ALIGN_RIGHT, "BEST LAP");
     Text::draw(cStops, hy, head, 12, ALLEGRO_ALIGN_RIGHT, "STOPS");
     Text::draw(cGrid, hy, head, 12, ALLEGRO_ALIGN_LEFT, "GRID");
+    Text::draw(cPts, hy, head, 12, ALLEGRO_ALIGN_RIGHT, "PTS");
 
     for (size_t i = 0; i < results_.rows.size(); ++i) {
         const ResultRow& row = results_.rows[i];
@@ -321,6 +334,7 @@ void EndingScene::drawTable() const {
         Text::draw(cStops, ty, body, 15, ALLEGRO_ALIGN_RIGHT, std::to_string(row.stops));
         Text::draw(cGrid, ty + 1, faded(grey(), a), 14, ALLEGRO_ALIGN_LEFT, std::to_string(row.grid));
         if (!row.out) drawPlaces(cGrid + 30, ty + 1, row.grid - row.position, 13);
+        if (row.points > 0) Text::draw(cPts, ty, faded(white(), a), 15, ALLEGRO_ALIGN_RIGHT, std::to_string(row.points));
     }
 
     // Footer: the fastest lap, and the player's best.

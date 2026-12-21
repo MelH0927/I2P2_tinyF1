@@ -130,4 +130,5 @@ detection 1
 pit 82 3 1 26 80 85
 
 # grid <driver codes from pole position>
-# No grid line yet: the cars line up by team pace. Add the real 2026 Austrian GP grid here.
+# 2026 Austrian Grand Prix starting grid.
+grid RUS LEC HAM ANT VER NOR PIA HAD LAW LIN GAS BOR BEA HUL OCO COL SAI ALB PER BOT ALO STR

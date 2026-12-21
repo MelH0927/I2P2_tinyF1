@@ -19,6 +19,7 @@ struct ResultRow {
     std::string detail;    // why a car is out: "Power unit, L4"
     double bestLap = -1.0; // -1 if no lap was completed
     int stops = 0;
+    int points = 0;        // championship points: 25-18-15-12-10-8-6-4-2-1 for the top 10
     bool player = false;
     bool out = false;      // DNF or DSQ
 };
@@ -37,6 +38,9 @@ struct RaceResults {
     std::string outReason;        // DNF / DSQ: what happened
 
     const ResultRow& player() const { return rows[playerRow]; }
+
+    // Points for a classified finish (0 outside the top 10).
+    static int pointsFor(int position);
 
     static RaceResults build(const RaceDirector& director, const Car& player, const std::string& trackName);
 };

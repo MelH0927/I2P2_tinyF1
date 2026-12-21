@@ -23,6 +23,11 @@ const Rgb& accentColor(const Team& team) {
     return primaryIsGrey && vivid(team.secondary) > vivid(team.primary) + 60 ? team.secondary : team.primary;
 }
 
+int RaceResults::pointsFor(int position) {
+    static constexpr int kPoints[] = {25, 18, 15, 12, 10, 8, 6, 4, 2, 1};
+    return position >= 1 && position <= 10 ? kPoints[position - 1] : 0;
+}
+
 RaceResults RaceResults::build(const RaceDirector& director, const Car& player, const std::string& trackName) {
     RaceResults r;
     r.trackName = trackName;
@@ -42,6 +47,7 @@ RaceResults RaceResults::build(const RaceDirector& director, const Car& player, 
         row.stops = car->pitStops();
         row.player = car == &player;
         row.out = car->outOfRace();
+        row.points = row.out ? 0 : pointsFor(row.position);
 
         const int behind = director.lapsBehindLeader(*car);
         if (car->disqualified()) {
