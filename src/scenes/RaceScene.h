@@ -63,6 +63,8 @@ private:
     std::string playerCode_;     // for a restart
     bool paused_ = false;        // the ESC menu is open
     bool skipRace_ = false;      // developer option --skip-race
+    int podium_ = 0;             // demo option --podium: 0 off, 1-3 this place, 4 any podium place
+    int laps_ = 0;
     double sinceEnd_ = 0.0;      // seconds since the player finished or stopped
     bool resultsShown_ = false;
     double clock_ = 0.0;  // real time since the scene started (for blinking)

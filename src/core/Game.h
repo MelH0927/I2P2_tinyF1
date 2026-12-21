@@ -32,6 +32,8 @@ struct GameOptions {
     std::vector<std::pair<double, int>> presses;
     bool autopilot = false;  // developer option: NPC rules drive the player's car
     bool skipRace = false;   // developer option: simulate the race at once and show the ending screens
+    int podium = 0;          // demo option --podium [1-3]: like skipRace, re-run until the player finishes
+                             // on the podium (4 = any of P1-P3) or in this place
     bool mute = false;       // no music, and the race sound (radio, engines) starts off (M toggles it)
     bool fallback = false;   // developer option: no `say` voice and no design font (what another computer shows)
     std::string engineWav;   // developer option: also write the engine sound of the race to this WAV file

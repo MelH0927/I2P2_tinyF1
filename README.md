@@ -126,6 +126,7 @@ Developer options:
 | `--sim` | Run a race of 22 AI cars without a window and print the results |
 | `--autopilot` | The AI drives your car |
 | `--skip-race` | Simulate the race at once and go to the ending screens |
+| `--podium` | For demos: like `--skip-race`, but the race is re-simulated until you finish on the podium (`--podium 1`: until you win) |
 | `--shots out 5,20` | Save screenshots at 5 s and 20 s, then quit |
 | `--press 1:DOWN,2:ENTER` | Press keys at these times (with `--shots`: stills of the menus) |
 | `--engine-wav out.wav` | Also record the race's engine sound to a file |
